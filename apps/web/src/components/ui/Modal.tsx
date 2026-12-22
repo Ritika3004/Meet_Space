@@ -15,6 +15,7 @@ export interface ModalProps {
 /**
  * Built on the native <dialog> element: showModal() gives a real focus trap, makes the rest of the
  * page inert, and closes on Escape, without extra libraries. Focus returns to the opener on close.
+ * Mark the field that should get focus first with data-autofocus.
  */
 export function Modal({ open, onClose, title, description, children, footer, className }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -27,12 +28,16 @@ export function Modal({ open, onClose, title, description, children, footer, cla
     if (open && !dialog.open) {
       const opener = document.activeElement as HTMLElement | null;
       dialog.showModal();
+      // showModal() focuses the first focusable element (the close button); prefer a field marked data-autofocus.
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
       return () => opener?.focus?.();
     }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
   return (
+    // Clicking the backdrop is a mouse shortcut; keyboard users close with Escape (handled natively via onCancel).
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={ref}
       aria-labelledby={titleId}

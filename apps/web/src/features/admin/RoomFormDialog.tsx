@@ -49,7 +49,7 @@ export function RoomFormDialog({ room, onClose, onSaved }: { room: Room | "new" 
     >
       <form id="room-form" onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {formError && <Alert tone="danger" title="Couldn't save the room">{formError}</Alert>}
-        <TextField label="Room name" required maxLength={40} error={errors.name?.message} {...register("name")} />
+        <TextField label="Room name" required data-autofocus maxLength={40} error={errors.name?.message} {...register("name")} />
         <div className="grid grid-cols-2 gap-4">
           <TextField label="Floor" type="number" required error={errors.floor?.message} {...register("floor", { valueAsNumber: true })} />
           <TextField label="Capacity" type="number" min={1} required error={errors.capacity?.message} {...register("capacity", { valueAsNumber: true })} />

@@ -86,7 +86,7 @@ export function BookingDialog({ room, start, end, timeZone, defaultAttendees, on
     >
       <form id="booking-form" onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {formError && <Alert tone="danger" title="Couldn't book this room">{formError}</Alert>}
-        <TextField label="Meeting title" required autoFocus maxLength={100} error={errors.title?.message} hint="Only you and admins can see the title." {...register("title")} />
+        <TextField label="Meeting title" required data-autofocus maxLength={100} error={errors.title?.message} hint="Only you and admins can see the title." {...register("title")} />
         <TextField
           label="Number of people"
           type="number"

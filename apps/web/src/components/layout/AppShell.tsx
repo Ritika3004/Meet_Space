@@ -20,7 +20,7 @@ export function AppShell() {
   const updateTz = useUpdateTimeZone();
   const toast = useToast();
   const navigate = useNavigate();
-  const zones = useMemo(timeZoneOptions, []);
+  const zones = useMemo(() => timeZoneOptions(user?.timeZone), [user?.timeZone]);
   const nav = user?.role === "admin" ? [...NAV, { to: "/admin", label: "Admin", Icon: LayoutDashboard }] : NAV;
 
   return (

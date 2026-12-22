@@ -5,7 +5,7 @@ export interface BarDatum { key: string; label: string; value: number; /** Toolt
 
 /**
  * Single-series horizontal bar chart in plain HTML: one hue (--ms-chart), 20px bars with a 4px rounded
- * data end and a square baseline, recessive gridlines, a hover/focus tooltip on every bar, only the
+ * data end and a square baseline, recessive gridlines, a hover tooltip on every bar, only the
  * largest value labelled directly, and a table view with every number.
  */
 export function BarChart({ title, data, max, format, ticks }: {
@@ -41,25 +41,23 @@ export function BarChart({ title, data, max, format, ticks }: {
           </tbody>
         </table>
       ) : (
-        <div className="grid grid-cols-[minmax(5rem,8rem)_1fr] gap-x-3">
+        <div className="grid grid-cols-[minmax(5rem,8rem)_1fr] gap-x-3 pr-10">
           <div />
           <div className="relative h-5 text-[11px] text-fg-muted" aria-hidden>
             {ticks.map((t) => (
-              <span key={t} className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={{ left: `${pct(t)}%` }}>{format(t)}</span>
+              <span key={t} className="absolute -translate-x-1/2 whitespace-nowrap first:translate-x-0" style={{ left: `${pct(t)}%` }}>{format(t)}</span>
             ))}
           </div>
-          <ul className="contents" role="list">
+          <ul className="contents">
             {data.map((d) => (
               <li key={d.key} className="contents">
                 <span className="truncate py-1.5 text-sm text-fg-muted">{d.label}</span>
+                {/* Not a tab stop: screen readers read the label, and keyboard users get every number from "Show as table". */}
                 <div
-                  tabIndex={0}
                   role="img"
                   aria-label={`${d.label}: ${d.detail}`}
                   onMouseEnter={() => setHover(d.key)}
                   onMouseLeave={() => setHover(null)}
-                  onFocus={() => setHover(d.key)}
-                  onBlur={() => setHover(null)}
                   className="relative flex items-center py-1.5"
                 >
                   {/* recessive gridlines */}
@@ -72,7 +70,7 @@ export function BarChart({ title, data, max, format, ticks }: {
                     style={{ width: `${pct(d.value)}%`, minWidth: d.value > 0 ? 2 : 0 }}
                   />
                   {top?.key === d.key && hover !== d.key && (
-                    <span aria-hidden className="relative ml-2 text-xs font-semibold tabular-nums text-fg">{format(d.value)}</span>
+                    <span aria-hidden className="relative ml-2 whitespace-nowrap text-xs font-semibold tabular-nums text-fg">{format(d.value)}</span>
                   )}
                   {hover === d.key && (
                     <span role="tooltip" className="absolute left-2 top-full z-10 mt-1 whitespace-nowrap rounded-control border border-border bg-surface px-2 py-1 text-xs text-fg shadow-lg">

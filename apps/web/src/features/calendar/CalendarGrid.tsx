@@ -137,8 +137,11 @@ export function CalendarGrid(props: CalendarGridProps) {
       setDrag({ kind: "click", booking: b });
       return;
     }
-    const h = hit(e.clientX, e.clientY);
-    const grab = h ? Math.min(Math.max(h.c - span.start, 0), span.end - span.start - 1) : 0;
+    // Which slot of the booking was grabbed, from the block's own geometry (the block covers the cells,
+    // so a hit-test here would find the block, not a cell).
+    const len = span.end - span.start;
+    const rect = (e.currentTarget as HTMLElement).closest("[data-block]")!.getBoundingClientRect();
+    const grab = rect.width > 0 ? Math.min(Math.max(Math.floor(((e.clientX - rect.left) / rect.width) * len), 0), len - 1) : 0;
     setDrag({ kind: mode, booking: b, fromR: r, r, grab, len: span.end - span.start, span, valid: true, moved: false });
   };
 
@@ -188,6 +191,8 @@ export function CalendarGrid(props: CalendarGridProps) {
 
   return (
     <div className="overflow-x-auto rounded-card border border-border bg-surface">
+      {/* The grid's cells are focusable (roving tabindex, WAI-ARIA grid pattern), so the container itself is not. */}
+      {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
       <div
         ref={gridRef}
         role="grid"
@@ -200,7 +205,7 @@ export function CalendarGrid(props: CalendarGridProps) {
         <div role="row" className="grid border-b border-border bg-surface-muted text-xs text-fg-muted" style={{ gridTemplateColumns: TEMPLATE }}>
           <div role="columnheader" className="sticky left-0 z-20 bg-surface-muted px-3 py-2 font-semibold">Room</div>
           {bounds.slice(0, SLOT_COUNT).map((b, i) => (
-            <div role="columnheader" key={i} className={cn("py-2 pl-1", i % 2 === 0 && "border-l border-border")}>
+            <div role="columnheader" key={i} className={cn("overflow-visible whitespace-nowrap py-2 pl-1", i % 2 === 0 && "border-l border-border")}>
               {/* Hours are shown; half hours are announced to screen readers but not drawn, to keep the header readable. */}
               {i % 2 === 0 ? <><span aria-hidden>{formatTime(b, timeZone).replace(":00", "")}</span><span className="sr-only">{formatTime(b, timeZone)}</span></> : <span className="sr-only">{formatTime(b, timeZone)}</span>}
             </div>

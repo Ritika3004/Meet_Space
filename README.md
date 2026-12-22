@@ -1,8 +1,14 @@
 # MeetSpace
 
-A meeting room booking app: find a free room with the right equipment and book it in three clicks or fewer.
+A meeting room booking app: find a free room with the right equipment and book it in three clicks or fewer. Accessible (WCAG 2.2 AA), time-zone aware, and double bookings are impossible.
 
-> **Status:** built in phases. See the table below.
+![Find a room](docs/screenshots/find-a-room.png)
+
+**Docs:** [Technical design](docs/design.md) · [User guide](docs/user-guide.md)
+
+| Calendar (drag or keyboard to book) | Dark mode |
+|---|---|
+| ![Calendar](docs/screenshots/calendar.png) | ![Calendar, dark](docs/screenshots/calendar-dark.png) |
 
 ## Phases
 
@@ -13,7 +19,7 @@ A meeting room booking app: find a free room with the right equipment and book i
 | 3 | Room finder, booking dialog, My bookings | ✅ Done |
 | 4 | Drag-to-book weekly calendar, time zones, optimistic updates with rollback | ✅ Done |
 | 5 | Admin console and usage chart, dark mode, accessibility pass | ✅ Done |
-| 6 | Playwright + axe tests, GitHub Actions CI, design doc, user guide | ⏳ |
+| 6 | Playwright + axe tests, lint, CI, CSP, code splitting, design doc, user guide | ✅ Done |
 
 ## Stack
 
@@ -22,7 +28,8 @@ A meeting room booking app: find a free room with the right equipment and book i
 - **API:** Node.js, Express 5, TypeScript
 - **Database:** PostgreSQL 17 in Docker
 - **Shared:** `@meetspace/shared`, Zod schemas and booking rules used by both the API and the web app
-- **Tests:** Vitest, Supertest, React Testing Library, MSW
+- **Tests:** Vitest, Supertest, React Testing Library, MSW, Playwright, axe-core
+- **Quality:** ESLint (typescript-eslint, jsx-a11y, react-hooks), GitHub Actions CI, Dependabot, `npm audit`
 
 ## Run it locally
 
@@ -36,7 +43,26 @@ npm run db:seed                              # demo rooms, users and bookings
 npm run dev                                  # API on :4000 + web app on http://localhost:5173
 npm run storybook                            # component library on http://localhost:6006
 npm test                                     # shared, API and web tests
+npm run test:e2e                             # Playwright: production build + real API (own DB)
+npm run check                                # lint + typecheck + tests
 ```
+
+## Testing
+
+| Suite | Tool | Runs against |
+|---|---|---|
+| Shared rules | Vitest | pure functions (overlap, slots, DST, schemas) |
+| API | Vitest + Supertest | real PostgreSQL (`meetspace_test`) |
+| Web | Vitest + Testing Library + MSW + axe-core | jsdom, fake API |
+| End to end | Playwright + @axe-core/playwright | production build behind the real CSP, real API on `meetspace_e2e`. Includes colour contrast in light and dark. |
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs lint, typecheck, all tests, a dependency audit and the build, then the Playwright suite, on every push and pull request.
+
+## Deploying
+
+- **Database:** any PostgreSQL 13+ (for example Neon). The API migrates itself on start.
+- **API** (for example Render): `npm ci && npm run build -w @meetspace/api`, start with `npm start -w @meetspace/api`. Set `DATABASE_URL`, `JWT_SECRET` (48+ random bytes), `NODE_ENV=production`, `CORS_ORIGIN` and `OFFICE_TIME_ZONE`.
+- **Web** (Vercel, root `apps/web`): set `VITE_SHOW_DEMO_ACCOUNTS=false`, and replace `YOUR-API-HOST` in [`apps/web/vercel.json`](apps/web/vercel.json). `/api/*` is rewritten to the API so the session cookie stays first-party. The same security headers are served there as in the tested preview build.
 
 Demo accounts (local seed data only):
 

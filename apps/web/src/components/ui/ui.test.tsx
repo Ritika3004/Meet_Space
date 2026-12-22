@@ -37,7 +37,7 @@ describe("Modal", () => {
       <>
         <Button onClick={() => setOpen(true)}>Open</Button>
         <Modal open={open} onClose={() => { onClose?.(); setOpen(false); }} title="Book Orion" description="Tue 3:00 PM">
-          <p>Body</p>
+          <input aria-label="Title" data-autofocus />
         </Modal>
       </>
     );
@@ -48,6 +48,7 @@ describe("Modal", () => {
     const { user } = renderUi(<Harness onClose={onClose} />);
     await user.click(screen.getByRole("button", { name: "Open" }));
     const dialog = screen.getByRole("dialog", { name: "Book Orion" });
+    expect(screen.getByLabelText("Title")).toHaveFocus(); // data-autofocus wins over the close button
     expect(dialog).toHaveAccessibleDescription("Tue 3:00 PM");
     await user.click(screen.getByRole("button", { name: "Close dialog" }));
     expect(onClose).toHaveBeenCalledOnce();
