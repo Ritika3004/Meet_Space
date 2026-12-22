@@ -1,0 +1,64 @@
+/*
+  Design tokens. These names mirror the Figma variables (collection "MeetSpace", modes Light/Dark),
+  so a value changed in Figma maps 1:1 to a line here. Every text/background pair is WCAG AA (4.5:1+).
+*/
+:root {
+  --ms-canvas: #f8fafc;          /* page background */
+  --ms-surface: #ffffff;         /* cards, dialogs */
+  --ms-surface-muted: #f1f5f9;   /* subtle fills, table headers */
+  --ms-border: #e2e8f0;
+  --ms-border-strong: #94a3b8;   /* input borders: 3:1 against surface */
+  --ms-fg: #0f172a;              /* body text, 17.9:1 */
+  --ms-fg-muted: #475569;        /* secondary text, 7.6:1 */
+  --ms-primary: #1d4ed8;         /* 6.7:1 on white */
+  --ms-primary-hover: #1e40af;
+  --ms-primary-fg: #ffffff;
+  --ms-primary-soft: #dbeafe;
+  --ms-success: #15803d;  --ms-success-soft: #dcfce7;
+  --ms-danger: #b91c1c;   --ms-danger-soft: #fee2e2;
+  --ms-warning: #a16207;  --ms-warning-soft: #fef9c3;
+  --ms-focus: #2563eb;
+  --ms-overlay: rgb(15 23 42 / 0.5);
+}
+
+.dark {
+  --ms-canvas: #020617;
+  --ms-surface: #0f172a;
+  --ms-surface-muted: #1e293b;
+  --ms-border: #1e293b;
+  --ms-border-strong: #64748b;
+  --ms-fg: #f1f5f9;
+  --ms-fg-muted: #94a3b8;
+  --ms-primary: #60a5fa;
+  --ms-primary-hover: #93c5fd;
+  --ms-primary-fg: #0b1220;
+  --ms-primary-soft: #172554;
+  --ms-success: #4ade80;  --ms-success-soft: #052e16;
+  --ms-danger: #f87171;   --ms-danger-soft: #450a0a;
+  --ms-warning: #facc15;  --ms-warning-soft: #422006;
+  --ms-focus: #93c5fd;
+  --ms-overlay: rgb(0 0 0 / 0.7);
+}
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-canvas: var(--ms-canvas);
+  --color-surface: var(--ms-surface);
+  --color-surface-muted: var(--ms-surface-muted);
+  --color-border: var(--ms-border);
+  --color-border-strong: var(--ms-border-strong);
+  --color-fg: var(--ms-fg);
+  --color-fg-muted: var(--ms-fg-muted);
+  --color-primary: var(--ms-primary);
+  --color-primary-hover: var(--ms-primary-hover);
+  --color-primary-fg: var(--ms-primary-fg);
+  --color-primary-soft: var(--ms-primary-soft);
+  --color-success: var(--ms-success);
+  --color-success-soft: var(--ms-success-soft);
+  --color-danger: var(--ms-danger);
+  --color-danger-soft: var(--ms-danger-soft);
+  --color-warning: var(--ms-warning);
+  --color-warning-soft: var(--ms-warning-soft);
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+}

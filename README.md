@@ -9,7 +9,7 @@ A meeting room booking app: find a free room with the right equipment and book i
 | # | Phase | Status |
 |---|---|---|
 | 1 | Monorepo, shared Zod schemas, Express API, PostgreSQL no-overlap constraint, API tests | ✅ Done |
-| 2 | Web foundation: Vite/React/Tailwind design tokens, Storybook components, sign-in | ⏳ |
+| 2 | Web foundation: Vite/React/Tailwind design tokens, Storybook components, sign-in | ✅ Done |
 | 3 | Room finder, booking dialog, My bookings | ⏳ |
 | 4 | Drag-to-book weekly calendar, time zones, optimistic updates with rollback | ⏳ |
 | 5 | Admin console and usage chart, dark mode, accessibility pass | ⏳ |
@@ -17,11 +17,12 @@ A meeting room booking app: find a free room with the right equipment and book i
 
 ## Stack
 
-- **Front end:** React, TypeScript, Vite, Tailwind (Phase 2+)
+- **Front end:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, React Hook Form
+- **Design system:** tokens in [`apps/web/src/styles/tokens.css`](apps/web/src/styles/tokens.css) (light and dark, WCAG AA pairs), components in Storybook with the a11y addon
 - **API:** Node.js, Express 5, TypeScript
 - **Database:** PostgreSQL 17 in Docker
 - **Shared:** `@meetspace/shared`, Zod schemas and booking rules used by both the API and the web app
-- **Tests:** Vitest, Supertest
+- **Tests:** Vitest, Supertest, React Testing Library, MSW
 
 ## Run it locally
 
@@ -32,8 +33,9 @@ npm install
 npm run db:up                                # Postgres on localhost:5434 (dev + test databases)
 cp apps/api/.env.example apps/api/.env       # then set JWT_SECRET (command is in the file)
 npm run db:seed                              # demo rooms, users and bookings
-npm run dev:api                              # http://localhost:4000
-npm test                                     # shared + API tests
+npm run dev                                  # API on :4000 + web app on http://localhost:5173
+npm run storybook                            # component library on http://localhost:6006
+npm test                                     # shared, API and web tests
 ```
 
 Demo accounts (local seed data only):
@@ -61,6 +63,12 @@ All routes are under `/api`. Everything except `auth/register` and `auth/login` 
 | GET | `/stats/usage?from&to` | admin | Utilisation over Mon–Fri 09:00–18:00 office time |
 
 Errors always look like `{ "error": { "code", "message", "details?" } }`.
+
+## Front-end notes
+
+- **Accessibility built into the components:** labels, hints and errors are linked with `aria-describedby` and `aria-invalid`. Dialogs use native `<dialog>` (real focus trap, Escape to close, focus goes back to the opener). Toasts announce through a polite live region. There's a skip link, one visible focus style, unique page titles, and support for reduced motion.
+- **The same Zod schemas** drive the browser forms (`zodResolver`) and the API checks. Server field errors land on the matching input.
+- **Session:** an httpOnly cookie, never read by JavaScript. `?next=` redirects only accept same-site paths. Signing out clears every cached response.
 
 ## Key design decisions
 

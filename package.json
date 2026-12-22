@@ -2,15 +2,27 @@
   "name": "meetspace",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "npm run migrate -w @meetspace/api",
     "db:seed": "npm run seed -w @meetspace/api",
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @meetspace/api\" \"npm run dev -w @meetspace/web\"",
     "dev:api": "npm run dev -w @meetspace/api",
+    "dev:web": "npm run dev -w @meetspace/web",
+    "storybook": "npm run storybook -w @meetspace/web",
+    "build": "npm run build -w @meetspace/web && npm run build -w @meetspace/api",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
 }
