@@ -12,7 +12,7 @@ A meeting room booking app: find a free room with the right equipment and book i
 | 2 | Web foundation: Vite/React/Tailwind design tokens, Storybook components, sign-in | ✅ Done |
 | 3 | Room finder, booking dialog, My bookings | ✅ Done |
 | 4 | Drag-to-book weekly calendar, time zones, optimistic updates with rollback | ✅ Done |
-| 5 | Admin console and usage chart, dark mode, accessibility pass | ⏳ |
+| 5 | Admin console and usage chart, dark mode, accessibility pass | ✅ Done |
 | 6 | Playwright + axe tests, GitHub Actions CI, design doc, user guide | ⏳ |
 
 ## Stack
@@ -82,6 +82,12 @@ Errors always look like `{ "error": { "code", "message", "details?" } }`.
   - *No dragging required* (WCAG 2.5.7): clicking or pressing Enter on a booking opens its details, with Reschedule and Cancel.
   - *Optimistic:* moves and cancels show at once and roll back with an explanation if the server refuses.
   - The slot maths lives in pure functions ([`model.ts`](apps/web/src/features/calendar/model.ts)) with their own tests, including a DST day.
+
+- **Admin** (`/admin`, admins only):
+  - A rooms table to add, edit, close for maintenance and reopen, and delete. Delete is refused while the room has upcoming bookings, and the dialog offers to close the room instead.
+  - Usage for this week, last week or the last 4 weeks: three stat tiles and two single-series bar charts. Each chart has one validated hue with its own dark-mode step, hover and focus tooltips, only the top value labelled, and a "Show as table" view.
+- **Dark mode:** Light, Dark or System, saved per browser. A tiny external script applies it before first paint, so there's no flash and no inline script that a CSP would need to allow.
+- **Accessibility testing:** every page and the booking dialog are checked by axe-core against WCAG 2.2 AA in the component tests. Colour contrast is checked in a real browser in Phase 6.
 
 ## Key design decisions
 

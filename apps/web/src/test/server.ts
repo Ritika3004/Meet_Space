@@ -152,7 +152,36 @@ const roomHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 ];
-handlers.push(...roomHandlers);
+const adminHandlers = [
+  http.post("*/api/rooms", async ({ request }) => {
+    const body = (await request.json()) as RoomRow;
+    if (rooms.some((r) => r.name.toLowerCase() === body.name.toLowerCase())) return err(409, "ROOM_NAME_TAKEN", "A room with this name already exists.");
+    const room = { ...body, id: `r-${nextId++}` };
+    rooms.push(room);
+    return HttpResponse.json({ ...room, available: null }, { status: 201 });
+  }),
+  http.patch("*/api/rooms/:id", async ({ params, request }) => {
+    const room = rooms.find((r) => r.id === params.id)!;
+    Object.assign(room, await request.json());
+    return HttpResponse.json({ ...room, available: null });
+  }),
+  http.delete("*/api/rooms/:id", ({ params }) => {
+    const n = bookings.filter((b) => b.roomId === params.id && new Date(b.end).getTime() > Date.now()).length;
+    if (n) return err(409, "ROOM_HAS_BOOKINGS", `This room has ${n} upcoming booking${n === 1 ? "" : "s"}. Block it instead, or cancel them first.`);
+    rooms = rooms.filter((r) => r.id !== params.id);
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.get("*/api/stats/usage", ({ request }) => {
+    const q = new URL(request.url).searchParams;
+    const hoursFor = (id: string) => bookings.filter((b) => b.roomId === id).reduce((s, b) => s + (new Date(b.end).getTime() - new Date(b.start).getTime()) / 3_600_000, 0);
+    return HttpResponse.json({
+      from: q.get("from"), to: q.get("to"), timeZone: "Asia/Kolkata", workingHoursPerRoom: 45,
+      rooms: rooms.map((r) => ({ roomId: r.id, roomName: r.name, bookedHours: hoursFor(r.id), utilization: Math.round((hoursFor(r.id) / 45) * 1000) / 1000 })),
+      byWeekday: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label, i) => ({ weekday: i + 1, label, bookedHours: i === 2 ? 3 : 0 })),
+    });
+  }),
+];
+handlers.push(...roomHandlers, ...adminHandlers);
 
 export const server = setupServer(...handlers);
 export { http, HttpResponse };

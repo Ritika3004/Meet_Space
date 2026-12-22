@@ -4,7 +4,7 @@ import { GuestOnly, RequireAdmin, RequireAuth } from "./features/auth/guards";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { AdminPage } from "./pages/placeholders";
+import { AdminPage } from "./pages/AdminPage";
 import { CalendarPage } from "./pages/CalendarPage";
 import { FindRoomPage } from "./pages/FindRoomPage";
 import { MyBookingsPage } from "./pages/MyBookingsPage";

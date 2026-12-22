@@ -19,6 +19,7 @@
   --ms-warning: #a16207;  --ms-warning-soft: #fef9c3;
   --ms-focus: #2563eb;
   --ms-overlay: rgb(15 23 42 / 0.5);
+  --ms-chart: #1d4ed8;           /* single-series data mark; validated with the dataviz palette checks */
 }
 
 .dark {
@@ -38,6 +39,7 @@
   --ms-warning: #facc15;  --ms-warning-soft: #422006;
   --ms-focus: #93c5fd;
   --ms-overlay: rgb(0 0 0 / 0.7);
+  --ms-chart: #3b82f6;           /* own dark step (not a flip): passes lightness band + 3:1 on #0f172a */
 }
 
 @theme inline {
@@ -59,6 +61,7 @@
   --color-danger-soft: var(--ms-danger-soft);
   --color-warning: var(--ms-warning);
   --color-warning-soft: var(--ms-warning-soft);
+  --color-chart: var(--ms-chart);
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
 }

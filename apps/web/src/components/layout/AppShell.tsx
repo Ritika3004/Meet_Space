@@ -6,6 +6,7 @@ import { timeZoneOptions } from "../../lib/timezones";
 import { cn } from "../../lib/cn";
 import { Button, useToast } from "../ui";
 import { Logo } from "./Logo";
+import { ThemeSwitch } from "../../features/theme/theme";
 
 const NAV = [
   { to: "/", label: "Find a room", Icon: Search, end: true },
@@ -52,6 +53,7 @@ export function AppShell() {
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-3">
+            <ThemeSwitch />
             <label className="hidden items-center gap-2 text-sm text-fg-muted md:flex">
               <span>Time zone</span>
               <select

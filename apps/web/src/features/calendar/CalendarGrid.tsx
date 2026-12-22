@@ -200,8 +200,9 @@ export function CalendarGrid(props: CalendarGridProps) {
         <div role="row" className="grid border-b border-border bg-surface-muted text-xs text-fg-muted" style={{ gridTemplateColumns: TEMPLATE }}>
           <div role="columnheader" className="sticky left-0 z-20 bg-surface-muted px-3 py-2 font-semibold">Room</div>
           {bounds.slice(0, SLOT_COUNT).map((b, i) => (
-            <div role="columnheader" key={i} aria-label={formatTime(b, timeZone)} className={cn("py-2 pl-1", i % 2 === 0 && "border-l border-border")}>
-              {i % 2 === 0 ? formatTime(b, timeZone).replace(":00", "") : ""}
+            <div role="columnheader" key={i} className={cn("py-2 pl-1", i % 2 === 0 && "border-l border-border")}>
+              {/* Hours are shown; half hours are announced to screen readers but not drawn, to keep the header readable. */}
+              {i % 2 === 0 ? <><span aria-hidden>{formatTime(b, timeZone).replace(":00", "")}</span><span className="sr-only">{formatTime(b, timeZone)}</span></> : <span className="sr-only">{formatTime(b, timeZone)}</span>}
             </div>
           ))}
         </div>
