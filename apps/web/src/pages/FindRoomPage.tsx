@@ -11,6 +11,12 @@ import { useRoomFilters } from "../features/rooms/filters";
 import { useRooms } from "../features/rooms/useRooms";
 import { formatRange, toDateInput, tzLabel } from "../lib/datetime";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { PageHeader } from "../components/layout/PageHeader";
+
+function greeting(timeZone: string) {
+  const h = Number(new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
 
 export function FindRoomPage() {
   useDocumentTitle("Find a room");
@@ -46,28 +52,32 @@ export function FindRoomPage() {
 
   return (
     <section aria-labelledby="page-title" className="flex flex-col gap-6">
-      <div>
-        <h1 id="page-title" className="text-2xl font-bold tracking-tight">Find a room</h1>
-        <p className="mt-1 text-sm text-fg-muted">Pick a time and what you need. Times are in {tz.replaceAll("_", " ")} ({tzLabel(tz, start)}).</p>
-      </div>
+      <PageHeader
+        eyebrow={`${greeting(tz)}, ${me?.name.split(" ")[0] ?? "there"}`}
+        title="Find a room"
+        description={<>Pick a time and what you need. Times are in {tz.replaceAll("_", " ")} ({tzLabel(tz, start)}).</>}
+      />
 
       <RoomFilters filters={filters} floors={floors} today={toDateInput(new Date(), tz)} onChange={update} />
 
       {isPast && <Alert tone="warning" title="That time has already passed">Choose a later start time to book.</Alert>}
 
       <div>
-        <h2 className="text-lg font-semibold" aria-live="polite">
-          {rooms.isPending ? "Looking for rooms…" : `${freeCount} of ${sorted.length} rooms free`}
-          <span className="block text-sm font-normal text-fg-muted">{formatRange(start, end, tz)}</span>
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold" aria-live="polite">
+            {rooms.isPending ? "Looking for rooms…" : `${freeCount} of ${sorted.length} rooms free`}
+            <span className="sr-only">, {formatRange(start, end, tz)}</span>
+          </h2>
+          <p aria-hidden className="rounded-full bg-primary-soft px-3 py-1 text-[13px] font-semibold text-primary">{formatRange(start, end, tz)}</p>
+        </div>
 
         {rooms.isError ? (
           <Alert tone="danger" title="Couldn't load rooms" className="mt-4" action={<Button size="sm" variant="secondary" onClick={() => rooms.refetch()}>Try again</Button>}>
             {rooms.error.message}
           </Alert>
         ) : rooms.isPending ? (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
-            {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-40" />)}
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
+            {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-48 rounded-card" />)}
           </div>
         ) : sorted.length === 0 ? (
           <Card className="mt-4 flex flex-col items-center gap-3 py-10 text-center">
@@ -77,17 +87,15 @@ export function FindRoomPage() {
             {hasExtraFilters && <Button variant="secondary" size="sm" onClick={clear}>Clear filters</Button>}
           </Card>
         ) : (
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy={rooms.isFetching}>
+          <ul className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy={rooms.isFetching}>
             {sorted.map((room) => (
-              <li key={room.id} className="flex">
-                <div className="flex-1 [&>*]:h-full">
+              <li key={room.id}>
                   <RoomCard
                     room={room}
                     onBook={setBooking}
                     bookDisabledReason={isPast ? "This time has passed." : undefined}
                     calendarHref={`/calendar?room=${room.id}&date=${filters.date}`}
                   />
-                </div>
               </li>
             ))}
           </ul>

@@ -14,7 +14,7 @@ const tones: Record<BadgeTone, string> = {
 /** Status label. Always pair colour with text (and ideally an icon): colour alone is not accessible. */
 export function Badge({ tone = "neutral", icon, children, className }: { tone?: BadgeTone; icon?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold", tones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-current/15", tones[tone], className)}>
       {icon}
       {children}
     </span>

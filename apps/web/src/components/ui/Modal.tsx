@@ -50,8 +50,8 @@ export function Modal({ open, onClose, title, description, children, footer, cla
         if (e.target === ref.current) onClose(); // click on the backdrop
       }}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-card border border-border bg-surface p-0 text-fg shadow-xl",
-        "backdrop:bg-[var(--ms-overlay)]",
+        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-card border border-border bg-surface p-0 text-fg shadow-raised",
+        "backdrop:bg-[var(--ms-overlay)] backdrop:backdrop-blur-[2px]",
         className,
       )}
     >

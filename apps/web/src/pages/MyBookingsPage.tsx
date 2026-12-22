@@ -10,6 +10,8 @@ import { useCancelBooking, useCreateBooking, useMyBookings, type Scope } from ".
 import { cn } from "../lib/cn";
 import { formatDay, formatRange, formatTime, toDateInput } from "../lib/datetime";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { PageHeader } from "../components/layout/PageHeader";
+import { roomColor } from "../features/rooms/RoomCard";
 
 function groupByDay(bookings: Booking[], tz: string) {
   const groups = new Map<string, Booking[]>();
@@ -67,25 +69,25 @@ export function MyBookingsPage() {
 
   return (
     <section aria-labelledby="page-title" className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 id="page-title" className="text-2xl font-bold tracking-tight">My bookings</h1>
-          <p className="mt-1 text-sm text-fg-muted">Times are in {tz.replaceAll("_", " ")}.</p>
-        </div>
-        <div className="inline-flex rounded-control border border-border-strong p-0.5" role="group" aria-label="Show bookings">
+      <PageHeader
+        title="My bookings"
+        description={<>Times are in {tz.replaceAll("_", " ")}.</>}
+        actions={
+        <div className="inline-flex rounded-control border border-border bg-surface p-1 shadow-sm" role="group" aria-label="Show bookings">
           {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
               aria-pressed={scope === t.id}
               onClick={() => setParams(t.id === "past" ? { tab: "past" } : {}, { replace: true })}
-              className={cn("rounded-[0.375rem] px-3 py-1.5 text-sm font-medium", scope === t.id ? "bg-primary text-primary-fg" : "text-fg-muted hover:text-fg")}
+              className={cn("rounded-[0.45rem] px-4 py-1.5 text-sm font-semibold transition-colors", scope === t.id ? "bg-primary text-primary-fg shadow-sm" : "text-fg-muted hover:text-fg")}
             >
               {t.label}
             </button>
           ))}
         </div>
-      </div>
+        }
+      />
 
       {list.isError ? (
         <Alert tone="danger" title="Couldn't load your bookings" action={<Button size="sm" variant="secondary" onClick={() => list.refetch()}>Try again</Button>}>
@@ -101,15 +103,23 @@ export function MyBookingsPage() {
         </Card>
       ) : (
         groups.map(([day, items]) => (
-          <section key={day} aria-labelledby={`day-${day}`}>
-            <h2 id={`day-${day}`} className="mb-2 text-sm font-semibold uppercase tracking-wide text-fg-muted">{formatDay(items[0]!.start, tz)}</h2>
-            <ul className="flex flex-col gap-2">
+          <section key={day} aria-labelledby={`day-${day}`} className="grid gap-3 sm:grid-cols-[4.5rem_1fr] sm:gap-5">
+            <h2 id={`day-${day}`} className="sm:pt-1">
+              <span className="sr-only">{formatDay(items[0]!.start, tz)}</span>
+              <span aria-hidden className="flex w-16 flex-col items-center rounded-card border border-border bg-surface py-2 shadow-card">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">{formatDay(items[0]!.start, tz).split(",")[0]}</span>
+                <span className="text-2xl font-bold leading-none tabular-nums">{Number(day.slice(8, 10))}</span>
+                <span className="text-[11px] font-medium text-fg-muted">{formatDay(items[0]!.start, tz).split(" ")[1]}</span>
+              </span>
+            </h2>
+            <ul className="flex flex-col gap-2.5">
               {items.map((b) => {
                 const live = new Date(b.start).getTime() <= now && new Date(b.end).getTime() > now;
                 return (
                   <li key={b.id}>
-                    <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
-                      <p className="w-40 shrink-0 font-semibold tabular-nums">
+                    <Card className="relative flex flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden p-4 pl-5 transition-shadow hover:shadow-raised">
+                      <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1.5", roomColor(b.roomName))} />
+                      <p className="w-44 shrink-0 text-[15px] font-semibold tabular-nums">
                         {formatTime(b.start, tz)} – {formatTime(b.end, tz)}
                       </p>
                       <div className="min-w-0 flex-1">

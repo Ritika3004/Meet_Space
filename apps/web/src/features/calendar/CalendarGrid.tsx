@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 import { formatTime } from "../../lib/datetime";
 import { blockedSlots, canPlace, clampSelection, MAX_SLOTS, SLOT_COUNT, spanOf, type Span } from "./model";
 
-const TEMPLATE = `minmax(9rem, 11rem) repeat(${SLOT_COUNT}, minmax(2.25rem, 1fr))`;
+const TEMPLATE = `minmax(8rem, 10rem) repeat(${SLOT_COUNT}, minmax(1.75rem, 1fr))`;
 
 type Drag =
   | { kind: "select"; r: number; anchor: number; span: Span }
@@ -187,10 +187,24 @@ export function CalendarGrid(props: CalendarGridProps) {
   };
 
   const activeSel: { r: number; span: Span } | null = drag?.kind === "select" ? drag : kbSel;
+  // Position of "now" on this day, if it falls inside 07:00–22:00: slot index + fraction through it.
+  const nowPos = (() => {
+    const t = now.getTime();
+    if (t < bounds[0]!.getTime() || t >= bounds[SLOT_COUNT]!.getTime()) return null;
+    let i = 0;
+    while (bounds[i + 1]!.getTime() <= t) i++;
+    return { slot: i, pct: ((t - bounds[i]!.getTime()) / (bounds[i + 1]!.getTime() - bounds[i]!.getTime())) * 100 };
+  })();
+  const NowLine = () =>
+    nowPos && (
+      <div aria-hidden className="pointer-events-none relative z-30" style={{ gridRow: 1, gridColumn: nowPos.slot + 2 }}>
+        <span className="absolute inset-y-0 w-0.5 bg-now" style={{ left: `${nowPos.pct}%` }} />
+      </div>
+    );
   const dragging = drag && drag.kind !== "click";
 
   return (
-    <div className="overflow-x-auto rounded-card border border-border bg-surface">
+    <div className="overflow-x-auto rounded-card border border-border bg-surface shadow-card">
       {/* The grid's cells are focusable (roving tabindex, WAI-ARIA grid pattern), so the container itself is not. */}
       {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
       <div
@@ -200,10 +214,10 @@ export function CalendarGrid(props: CalendarGridProps) {
         aria-rowcount={rooms.length + 1}
         aria-colcount={SLOT_COUNT + 1}
         onKeyDown={onKeyDown}
-        className={cn("min-w-[70rem] select-none", dragging && "cursor-grabbing [&_[data-block]]:pointer-events-none")}
+        className={cn("min-w-[56rem] select-none", dragging && "cursor-grabbing [&_[data-block]]:pointer-events-none")}
       >
-        <div role="row" className="grid border-b border-border bg-surface-muted text-xs text-fg-muted" style={{ gridTemplateColumns: TEMPLATE }}>
-          <div role="columnheader" className="sticky left-0 z-20 bg-surface-muted px-3 py-2 font-semibold">Room</div>
+        <div role="row" className="grid border-b border-border bg-surface-muted text-xs font-medium text-fg-muted" style={{ gridTemplateColumns: TEMPLATE }}>
+          <div role="columnheader" className="sticky left-0 z-20 bg-surface-muted px-4 py-2.5 font-semibold uppercase tracking-wider">Room</div>
           {bounds.slice(0, SLOT_COUNT).map((b, i) => (
             <div role="columnheader" key={i} className={cn("overflow-visible whitespace-nowrap py-2 pl-1", i % 2 === 0 && "border-l border-border")}>
               {/* Hours are shown; half hours are announced to screen readers but not drawn, to keep the header readable. */}
@@ -223,7 +237,7 @@ export function CalendarGrid(props: CalendarGridProps) {
               className={cn("grid border-b border-border last:border-b-0", room.id === highlightRoomId && "bg-primary-soft/40")}
               style={{ gridTemplateColumns: TEMPLATE }}
             >
-              <div role="rowheader" className="sticky left-0 z-20 flex flex-col justify-center border-r border-border bg-surface px-3 py-2" style={{ gridRow: 1, gridColumn: 1 }}>
+              <div role="rowheader" className="sticky left-0 z-20 flex flex-col justify-center border-r border-border bg-surface px-4 py-2" style={{ gridRow: 1, gridColumn: 1 }}>
                 <span className="text-sm font-semibold">{room.name}</span>
                 <span className="text-xs text-fg-muted">{room.blocked ? "Maintenance" : `Fits ${room.capacity} · Floor ${room.floor}`}</span>
               </div>
@@ -269,8 +283,8 @@ export function CalendarGrid(props: CalendarGridProps) {
                     onPointerDown={(e) => onBlockPointerDown(e, b, r, span, "move")}
                     title={b.title ?? "Booked"}
                     className={cn(
-                      "relative z-10 m-1 flex min-w-0 items-center overflow-hidden rounded-md px-2 text-xs font-medium",
-                      b.isMine ? "bg-primary text-primary-fg" : "border border-border-strong bg-surface-muted text-fg-muted",
+                      "relative z-10 mx-0.5 my-1.5 flex min-w-0 items-center overflow-hidden rounded-lg px-2.5 text-xs font-semibold shadow-sm",
+                      b.isMine ? "bg-primary text-primary-fg ring-1 ring-inset ring-black/10" : "border-l-[3px] border-border-strong bg-surface-muted text-fg-muted",
                       editable ? "cursor-grab touch-none" : "cursor-pointer",
                       isDragged && "opacity-40",
                     )}
@@ -287,6 +301,7 @@ export function CalendarGrid(props: CalendarGridProps) {
                 );
               })}
 
+              <NowLine />
               {drag && (drag.kind === "move" || drag.kind === "resize") && drag.r === r && (
                 <div
                   aria-hidden

@@ -18,7 +18,7 @@ function FieldShell({ label, hint, error, required, children, className }: Field
   const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium text-fg">
+      <label htmlFor={id} className="text-[13px] font-semibold text-fg">
         {label}
         {required && <span aria-hidden className="text-danger"> *</span>}
       </label>
@@ -31,7 +31,8 @@ function FieldShell({ label, hint, error, required, children, className }: Field
 
 const control = (invalid: boolean) =>
   cn(
-    "h-10 w-full rounded-control border bg-surface px-3 text-sm text-fg placeholder:text-fg-muted",
+    "h-10 w-full rounded-control border bg-surface px-3 text-sm text-fg shadow-sm placeholder:text-fg-muted transition-colors",
+    "hover:border-fg-muted focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
     "disabled:cursor-not-allowed disabled:bg-surface-muted",
     invalid ? "border-danger" : "border-border-strong",
   );

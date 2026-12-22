@@ -1,49 +1,58 @@
 /*
-  Design tokens. These names mirror the Figma variables (collection "MeetSpace", modes Light/Dark),
-  so a value changed in Figma maps 1:1 to a line here. Every text/background pair is WCAG AA (4.5:1+).
+  Design tokens. Names mirror the Figma variables (collection "MeetSpace", modes Light/Dark), so a value
+  changed in Figma maps 1:1 to a line here. Text/background pairs are WCAG AA (4.5:1+); the browser
+  e2e suite re-checks contrast on every page in both modes.
 */
 :root {
-  --ms-canvas: #f8fafc;          /* page background */
-  --ms-surface: #ffffff;         /* cards, dialogs */
-  --ms-surface-muted: #f1f5f9;   /* subtle fills, table headers */
-  --ms-border: #e2e8f0;
-  --ms-border-strong: #94a3b8;   /* input borders: 3:1 against surface */
-  --ms-fg: #0f172a;              /* body text, 17.9:1 */
-  --ms-fg-muted: #475569;        /* secondary text, 7.6:1 */
-  --ms-primary: #1d4ed8;         /* 6.7:1 on white */
-  --ms-primary-hover: #1e40af;
+  --ms-canvas: #f5f6fa;          /* page background */
+  --ms-surface: #ffffff;         /* cards, dialogs, sidebar */
+  --ms-surface-muted: #f1f3f8;   /* subtle fills, table headers */
+  --ms-border: #e4e7ee;
+  --ms-border-strong: #8a93a6;   /* input borders: 3:1 against surface */
+  --ms-fg: #111827;              /* body text, 17:1 */
+  --ms-fg-muted: #4b5563;        /* secondary text, 7.5:1 */
+  --ms-primary: #4f46e5;         /* indigo, 6.3:1 on white */
+  --ms-primary-hover: #4338ca;
   --ms-primary-fg: #ffffff;
-  --ms-primary-soft: #dbeafe;
-  --ms-success: #15803d;  --ms-success-soft: #dcfce7;
-  --ms-danger: #b91c1c;   --ms-danger-soft: #fee2e2;
-  --ms-warning: #a16207;  --ms-warning-soft: #fef9c3;
-  --ms-focus: #2563eb;
-  --ms-overlay: rgb(15 23 42 / 0.5);
-  --ms-chart: #1d4ed8;           /* single-series data mark; validated with the dataviz palette checks */
+  --ms-primary-soft: #eef0ff;
+  --ms-accent: #7c3aed;          /* second gradient stop for brand surfaces */
+  --ms-success: #047857;  --ms-success-soft: #e7f8f0;
+  --ms-danger: #b91c1c;   --ms-danger-soft: #fdecec;
+  --ms-warning: #8a4b00;  --ms-warning-soft: #fdf4dc;
+  --ms-focus: #4f46e5;
+  --ms-overlay: rgb(17 24 39 / 0.45);
+  --ms-chart: #4f46e5;           /* single-series data mark; passes the dataviz palette checks on white */
+  --ms-now: #dc2626;             /* "current time" line in the calendar */
+  --ms-shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --ms-shadow-raised: 0 4px 6px -2px rgb(16 24 40 / 0.05), 0 12px 24px -6px rgb(16 24 40 / 0.12);
 }
 
 .dark {
-  --ms-canvas: #020617;
-  --ms-surface: #0f172a;
-  --ms-surface-muted: #1e293b;
-  --ms-border: #1e293b;
-  --ms-border-strong: #64748b;
-  --ms-fg: #f1f5f9;
-  --ms-fg-muted: #94a3b8;
-  --ms-primary: #60a5fa;
-  --ms-primary-hover: #93c5fd;
-  --ms-primary-fg: #0b1220;
-  --ms-primary-soft: #172554;
-  --ms-success: #4ade80;  --ms-success-soft: #052e16;
-  --ms-danger: #f87171;   --ms-danger-soft: #450a0a;
-  --ms-warning: #facc15;  --ms-warning-soft: #422006;
-  --ms-focus: #93c5fd;
-  --ms-overlay: rgb(0 0 0 / 0.7);
-  --ms-chart: #3b82f6;           /* own dark step (not a flip): passes lightness band + 3:1 on #0f172a */
+  --ms-canvas: #0b0d14;
+  --ms-surface: #12151f;
+  --ms-surface-muted: #1a1e2b;
+  --ms-border: #242a3a;
+  --ms-border-strong: #6b7385;
+  --ms-fg: #f3f4f6;
+  --ms-fg-muted: #a3aab8;
+  --ms-primary: #8b93f8;
+  --ms-primary-hover: #a5acfa;
+  --ms-primary-fg: #0b0d14;
+  --ms-primary-soft: #1f2047;
+  --ms-accent: #a78bfa;
+  --ms-success: #4ade80;  --ms-success-soft: #0c2a1b;
+  --ms-danger: #f87171;   --ms-danger-soft: #3a1416;
+  --ms-warning: #fbbf24;  --ms-warning-soft: #33240a;
+  --ms-focus: #a5acfa;
+  --ms-overlay: rgb(0 0 0 / 0.65);
+  --ms-chart: #818cf8;           /* own dark step (not a flip): passes lightness band + 3:1 on #12151f */
+  --ms-now: #f87171;
+  --ms-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --ms-shadow-raised: 0 12px 28px -8px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --color-canvas: var(--ms-canvas);
   --color-surface: var(--ms-surface);
   --color-surface-muted: var(--ms-surface-muted);
@@ -55,6 +64,7 @@
   --color-primary-hover: var(--ms-primary-hover);
   --color-primary-fg: var(--ms-primary-fg);
   --color-primary-soft: var(--ms-primary-soft);
+  --color-accent: var(--ms-accent);
   --color-success: var(--ms-success);
   --color-success-soft: var(--ms-success-soft);
   --color-danger: var(--ms-danger);
@@ -62,6 +72,9 @@
   --color-warning: var(--ms-warning);
   --color-warning-soft: var(--ms-warning-soft);
   --color-chart: var(--ms-chart);
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
+  --color-now: var(--ms-now);
+  --shadow-card: var(--ms-shadow-card);
+  --shadow-raised: var(--ms-shadow-raised);
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
 }

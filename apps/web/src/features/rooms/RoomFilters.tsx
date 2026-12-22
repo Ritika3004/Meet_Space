@@ -16,7 +16,7 @@ export function RoomFilters({ filters, floors, today, onChange }: {
     onChange({ equipment: filters.equipment.includes(e) ? filters.equipment.filter((x) => x !== e) : [...filters.equipment, e] });
 
   return (
-    <form role="search" aria-label="Room filters" onSubmit={(e) => e.preventDefault()} className="grid gap-4 rounded-card border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6">
+    <form role="search" aria-label="Room filters" onSubmit={(e) => e.preventDefault()} className="grid gap-4 rounded-card border border-border bg-surface p-5 shadow-card sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
       <TextField label="Date" type="date" min={today} value={filters.date} onChange={(e) => e.target.value && onChange({ date: e.target.value })} />
       <SelectField label="Start" options={START_TIMES} value={filters.time} onChange={(e) => onChange({ time: e.target.value })} />
       <SelectField
@@ -42,7 +42,7 @@ export function RoomFilters({ filters, floors, today, onChange }: {
         onChange={(e) => onChange({ floor: e.target.value === "" ? undefined : Number(e.target.value) })}
       />
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium">Equipment</legend>
+        <legend className="mb-1.5 text-[13px] font-semibold">Equipment</legend>
         <div className="flex flex-wrap gap-1.5">
           {EQUIPMENT.map((e) => {
             const { label, Icon } = EQUIPMENT_INFO[e];
@@ -54,8 +54,8 @@ export function RoomFilters({ filters, floors, today, onChange }: {
                 aria-pressed={on}
                 onClick={() => toggle(e)}
                 className={cn(
-                  "inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-medium",
-                  on ? "border-primary bg-primary-soft text-primary" : "border-border-strong text-fg-muted hover:bg-surface-muted",
+                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
+                  on ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface text-fg-muted shadow-sm hover:border-border-strong hover:text-fg",
                 )}
               >
                 <Icon aria-hidden className="size-3.5" />

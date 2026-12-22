@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Trash2, Wrench } from "lucide-react";
+import { BarChart3, Clock, Pencil, Plus, Trash2, Trophy, Wrench, type LucideIcon } from "lucide-react";
+import { PageHeader } from "../components/layout/PageHeader";
 import type { Room } from "@meetspace/shared";
 import { Alert, Badge, Button, Card, Modal, SelectField, Skeleton, useToast } from "../components/ui";
 import { useMe } from "../features/auth/session";
@@ -8,6 +9,7 @@ import { RoomFormDialog } from "../features/admin/RoomFormDialog";
 import { useDeleteRoom, useUpdateRoom, useUsage } from "../features/admin/hooks";
 import { addDays, weekOf } from "../features/calendar/model";
 import { EquipmentList } from "../features/rooms/equipment";
+import { roomColor } from "../features/rooms/RoomCard";
 import { useRooms } from "../features/rooms/useRooms";
 import { ApiError } from "../lib/api";
 import { toDateInput, zonedToUtc } from "../lib/datetime";
@@ -29,12 +31,15 @@ function rangeFor(key: RangeKey, tz: string) {
 const hours = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 const percent = (p: number) => `${Math.round(p * 100)}%`;
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value, hint, Icon }: { label: string; value: string; hint?: string; Icon: LucideIcon }) {
   return (
-    <Card className="p-4">
-      <p className="text-sm text-fg-muted">{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>
-      {hint && <p className="text-xs text-fg-muted">{hint}</p>}
+    <Card className="flex items-start gap-4">
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><Icon className="size-5" /></span>
+      <div>
+        <p className="text-[13px] font-medium text-fg-muted">{label}</p>
+        <p className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight">{value}</p>
+        {hint && <p className="mt-0.5 text-xs text-fg-muted">{hint}</p>}
+      </div>
     </Card>
   );
 }
@@ -85,37 +90,35 @@ export function AdminPage() {
   return (
     <div className="flex flex-col gap-10">
       <section aria-labelledby="page-title" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 id="page-title" className="text-2xl font-bold tracking-tight">Admin</h1>
-            <p className="mt-1 text-sm text-fg-muted">Manage rooms and see how they're used.</p>
-          </div>
-          <Button icon={<Plus aria-hidden className="size-4" />} onClick={() => setEditing("new")}>Add room</Button>
-        </div>
+        <PageHeader
+          title="Admin"
+          description="Manage rooms and see how they're used."
+          actions={<Button icon={<Plus aria-hidden className="size-4" />} onClick={() => setEditing("new")}>Add room</Button>}
+        />
 
         {rooms.isError ? (
           <Alert tone="danger" title="Couldn't load rooms">{rooms.error.message}</Alert>
         ) : rooms.isPending ? (
           <Skeleton className="h-64" />
         ) : (
-          <div className="overflow-x-auto rounded-card border border-border bg-surface">
+          <div className="overflow-x-auto rounded-card border border-border bg-surface shadow-card">
             <table className="w-full text-sm">
               <caption className="sr-only">Rooms</caption>
-              <thead className="bg-surface-muted text-left text-fg-muted">
+              <thead className="bg-surface-muted text-left text-xs uppercase tracking-wider text-fg-muted">
                 <tr>
-                  {["Room", "Floor", "Capacity", "Equipment", "Status"].map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-medium">{h}</th>)}
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">Actions</th>
+                  {["Room", "Floor", "Capacity", "Equipment", "Status"].map((h) => <th key={h} scope="col" className="px-5 py-3 font-semibold">{h}</th>)}
+                  <th scope="col" className="px-5 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {rooms.data.map((r) => (
-                  <tr key={r.id} className="border-t border-border">
-                    <th scope="row" className="px-4 py-3 text-left font-semibold">{r.name}</th>
-                    <td className="px-4 py-3 tabular-nums">{r.floor}</td>
-                    <td className="px-4 py-3 tabular-nums">{r.capacity}</td>
-                    <td className="px-4 py-3"><EquipmentList equipment={r.equipment} /></td>
-                    <td className="px-4 py-3">{r.blocked ? <Badge tone="warning" icon={<Wrench aria-hidden className="size-3" />}>Maintenance</Badge> : <Badge tone="success">Open</Badge>}</td>
-                    <td className="px-4 py-3">
+                  <tr key={r.id} className="border-t border-border transition-colors hover:bg-surface-muted/50">
+                    <th scope="row" className="px-5 py-3 text-left font-semibold"><span className="flex items-center gap-3"><span aria-hidden className={`grid size-8 place-items-center rounded-lg text-sm font-bold text-white ${roomColor(r.name)}`}>{r.name[0]}</span>{r.name}</span></th>
+                    <td className="px-5 py-3 tabular-nums">{r.floor}</td>
+                    <td className="px-5 py-3 tabular-nums">{r.capacity}</td>
+                    <td className="px-5 py-3"><EquipmentList equipment={r.equipment} /></td>
+                    <td className="px-5 py-3">{r.blocked ? <Badge tone="warning" icon={<Wrench aria-hidden className="size-3" />}>Maintenance</Badge> : <Badge tone="success">Open</Badge>}</td>
+                    <td className="px-5 py-3">
                       <div className="flex justify-end gap-1">
                         <Button size="sm" variant="ghost" icon={<Pencil aria-hidden className="size-4" />} onClick={() => setEditing(r)} aria-label={`Edit ${r.name}`}>Edit</Button>
                         <Button size="sm" variant="secondary" onClick={() => toggleBlocked(r)} aria-label={r.blocked ? `Reopen ${r.name}` : `Close ${r.name} for maintenance`}>
@@ -150,9 +153,9 @@ export function AdminPage() {
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Stat label="Hours booked" value={hours(Math.round(totalHours * 10) / 10)} hint={`across ${stats.rooms.length} rooms`} />
-              <Stat label="Average utilisation" value={percent(avg)} hint={`of ${stats.workingHoursPerRoom} working hours per room`} />
-              <Stat label="Busiest room" value={busiest?.roomName ?? "—"} hint={busiest ? `${hours(busiest.bookedHours)} · ${percent(busiest.utilization)}` : "No bookings yet"} />
+              <Stat Icon={Clock} label="Hours booked" value={hours(Math.round(totalHours * 10) / 10)} hint={`across ${stats.rooms.length} rooms`} />
+              <Stat Icon={BarChart3} label="Average utilisation" value={percent(avg)} hint={`of ${stats.workingHoursPerRoom} working hours per room`} />
+              <Stat Icon={Trophy} label="Busiest room" value={busiest?.roomName ?? "—"} hint={busiest ? `${hours(busiest.bookedHours)} · ${percent(busiest.utilization)}` : "No bookings yet"} />
             </div>
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>

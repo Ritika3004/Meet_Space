@@ -16,6 +16,7 @@ import { ApiError } from "../lib/api";
 import { cn } from "../lib/cn";
 import { formatDay, formatRange, toDateInput, tzLabel, zonedToUtc } from "../lib/datetime";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { PageHeader } from "../components/layout/PageHeader";
 
 const LEGEND = [
   { label: "Free", cls: "border border-border-strong bg-surface" },
@@ -75,24 +76,26 @@ export function CalendarPage() {
 
   return (
     <section aria-labelledby="page-title" className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 id="page-title" className="text-2xl font-bold tracking-tight">Calendar</h1>
-          <p className="mt-1 text-sm text-fg-muted">
+      <PageHeader
+        title="Calendar"
+        description={
+          <>
             Drag across free slots to book. Drag your own bookings to move them, or drag their right edge to change the end time.
             Keyboard: arrow keys to move, Enter to start and finish a selection, Escape to cancel. Times in {tz.replaceAll("_", " ")} ({tzLabel(tz, bounds[0])}).
-          </p>
-        </div>
-        <div className="flex items-end gap-2">
+          </>
+        }
+        actions={
+        <>
           <Button variant="secondary" size="sm" onClick={() => go(today)} disabled={week.includes(today) && date === today}>Today</Button>
           <Button variant="ghost" size="sm" aria-label="Previous week" onClick={() => go(addDays(date, -7))} icon={<ChevronLeft aria-hidden className="size-4" />} />
           <Button variant="ghost" size="sm" aria-label="Next week" onClick={() => go(addDays(date, 7))} icon={<ChevronRight aria-hidden className="size-4" />} />
           <TextField label="Go to date" type="date" value={date} onChange={(e) => e.target.value && go(e.target.value)} className="w-40" />
-        </div>
-      </div>
+        </>
+        }
+      />
 
       <nav aria-label="Days of the week">
-        <ul className="grid grid-cols-7 gap-1">
+        <ul className="grid grid-cols-7 gap-1 rounded-card border border-border bg-surface p-1.5 shadow-card">
           {week.map((d) => {
             const label = formatDay(zonedToUtc(d, "12:00", tz), tz);
             return (
@@ -102,8 +105,8 @@ export function CalendarPage() {
                   aria-current={d === date ? "date" : undefined}
                   onClick={() => go(d)}
                   className={cn(
-                    "w-full rounded-control px-2 py-2 text-xs font-medium sm:text-sm",
-                    d === date ? "bg-primary text-primary-fg" : "text-fg-muted hover:bg-surface-muted",
+                    "w-full rounded-control px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm",
+                    d === date ? "bg-primary text-primary-fg shadow-sm" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
                     d === today && d !== date && "ring-1 ring-primary",
                   )}
                 >
@@ -128,7 +131,7 @@ export function CalendarPage() {
           {(rooms.error ?? bookings.error)?.message}
         </Alert>
       ) : rooms.isPending || bookings.isPending ? (
-        <Skeleton className="h-96" />
+        <Skeleton className="h-96 rounded-card" />
       ) : (
         <CalendarGrid
           key={date}
