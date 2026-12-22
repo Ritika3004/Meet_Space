@@ -1,0 +1,16 @@
+{
+  "name": "meetspace",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w @meetspace/api",
+    "db:seed": "npm run seed -w @meetspace/api",
+    "dev:api": "npm run dev -w @meetspace/api",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": { "node": ">=22" }
+}
