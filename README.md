@@ -10,7 +10,7 @@ A meeting room booking app: find a free room with the right equipment and book i
 |---|---|---|
 | 1 | Monorepo, shared Zod schemas, Express API, PostgreSQL no-overlap constraint, API tests | ✅ Done |
 | 2 | Web foundation: Vite/React/Tailwind design tokens, Storybook components, sign-in | ✅ Done |
-| 3 | Room finder, booking dialog, My bookings | ⏳ |
+| 3 | Room finder, booking dialog, My bookings | ✅ Done |
 | 4 | Drag-to-book weekly calendar, time zones, optimistic updates with rollback | ⏳ |
 | 5 | Admin console and usage chart, dark mode, accessibility pass | ⏳ |
 | 6 | Playwright + axe tests, GitHub Actions CI, design doc, user guide | ⏳ |
@@ -69,6 +69,12 @@ Errors always look like `{ "error": { "code", "message", "details?" } }`.
 - **Accessibility built into the components:** labels, hints and errors are linked with `aria-describedby` and `aria-invalid`. Dialogs use native `<dialog>` (real focus trap, Escape to close, focus goes back to the opener). Toasts announce through a polite live region. There's a skip link, one visible focus style, unique page titles, and support for reduced motion.
 - **The same Zod schemas** drive the browser forms (`zodResolver`) and the API checks. Server field errors land on the matching input.
 - **Session:** an httpOnly cookie, never read by JavaScript. `?next=` redirects only accept same-site paths. Signing out clears every cached response.
+
+## Screens so far
+
+- **Find a room** (`/`): date, start, duration, people, floor and equipment filters, all kept in the URL so a search can be shared or bookmarked. Free rooms are listed first. Each card shows Free, Busy or Maintenance as text and an icon, never colour alone. Loading, empty and error states are handled.
+- **Booking dialog:** a summary line with the time in your zone and its UTC offset, a title, a people count checked against the room's capacity before sending, weekly repeats, and notes. A clash names every date that conflicts, and nothing is booked.
+- **My bookings** (`/bookings`): Upcoming and Past, grouped by day in your time zone. Reschedule with a clash check. Cancelling needs confirmation, removes the booking from the list at once (and puts it back if the server refuses), and offers Undo. A weekly series can be cancelled from one week onwards.
 
 ## Key design decisions
 

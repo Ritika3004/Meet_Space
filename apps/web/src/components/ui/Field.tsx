@@ -72,3 +72,27 @@ export function SelectField({ label, hint, error, required, options, className, 
     </FieldShell>
   );
 }
+
+export interface TextAreaFieldProps extends Omit<ComponentProps<"textarea">, "id"> {
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+}
+
+export function TextAreaField({ label, hint, error, required, className, ...rest }: TextAreaFieldProps) {
+  return (
+    <FieldShell label={label} hint={hint} error={error} required={required} className={className}>
+      {({ id, describedBy, invalid }) => (
+        <textarea
+          id={id}
+          aria-describedby={describedBy}
+          aria-invalid={invalid || undefined}
+          required={required}
+          rows={3}
+          className={cn(control(invalid), "h-auto py-2")}
+          {...rest}
+        />
+      )}
+    </FieldShell>
+  );
+}

@@ -70,12 +70,16 @@ const bookingWindow = <T extends { start?: Date; end?: Date }>(v: T, ctx: z.Refi
   }
 };
 
-export const bookingCreateSchema = z
-  .object({
+/** The fields a person types in the booking form. Reused by the web form and by the API schemas below. */
+export const bookingDetailsSchema = z.object({
+  title: z.string().trim().min(1, { error: "Add a title." }).max(100),
+  description: z.string().trim().max(500).optional(),
+  attendees: z.number({ error: "Enter the number of people." }).int().min(1, { error: "At least 1 person." }).max(200),
+});
+
+export const bookingCreateSchema = bookingDetailsSchema
+  .extend({
     roomId: z.uuid(),
-    title: z.string().trim().min(1, { error: "Add a title." }).max(100),
-    description: z.string().trim().max(500).optional(),
-    attendees: z.number().int().min(1).max(200),
     start: isoDateTime,
     end: isoDateTime,
     repeatWeeks: z.number().int().min(0).max(MAX_REPEAT_WEEKS).default(0),
@@ -85,7 +89,7 @@ export const bookingCreateSchema = z
 export const bookingUpdateSchema = z
   .object({
     roomId: z.uuid().optional(),
-    title: bookingCreateSchema.shape.title.optional(),
+    title: bookingDetailsSchema.shape.title.optional(),
     description: z.string().trim().max(500).nullable().optional(),
     attendees: z.number().int().min(1).max(200).optional(),
     start: isoDateTime.optional(),
@@ -105,5 +109,6 @@ export type Role = z.infer<typeof roleSchema>;
 export type RegisterInput = z.input<typeof registerSchema>;
 export type LoginInput = z.input<typeof loginSchema>;
 export type RoomInput = z.input<typeof roomInputSchema>;
+export type BookingDetailsInput = z.input<typeof bookingDetailsSchema>;
 export type BookingCreateInput = z.input<typeof bookingCreateSchema>;
 export type BookingUpdateInput = z.input<typeof bookingUpdateSchema>;
