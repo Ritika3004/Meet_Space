@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { afterAll, afterEach, beforeAll } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
+
+// The default 1 s wait is too tight when 8 test files run in parallel on a laptop.
+configure({ asyncUtilTimeout: 5000 });
 import { server, resetDb } from "./server";
 
 // jsdom doesn't implement <dialog>.showModal()/close(); this minimal version keeps the `open` state right.

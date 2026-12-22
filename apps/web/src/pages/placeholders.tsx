@@ -15,5 +15,4 @@ function ComingSoon({ title, phase }: { title: string; phase: number }) {
   );
 }
 
-export const CalendarPage = () => <ComingSoon title="Calendar" phase={4} />;
 export const AdminPage = () => <ComingSoon title="Admin" phase={5} />;

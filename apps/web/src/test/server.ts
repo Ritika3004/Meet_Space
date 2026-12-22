@@ -105,6 +105,13 @@ const roomHandlers = [
       .map((r): Room => ({ ...r, available: from && to ? !r.blocked && !clash(r.id, from, to) : null }));
     return HttpResponse.json(list);
   }),
+  http.get("*/api/bookings", ({ request }) => {
+    const q = new URL(request.url).searchParams;
+    const from = new Date(q.get("from")!);
+    const to = new Date(q.get("to")!);
+    const list = bookings.filter((b) => overlaps(new Date(b.start), new Date(b.end), from, to)).sort((a, b) => a.start.localeCompare(b.start));
+    return HttpResponse.json(list.map(toBooking));
+  }),
   http.get("*/api/bookings/mine", ({ request }) => {
     const past = new URL(request.url).searchParams.get("scope") === "past";
     const now = Date.now();
@@ -132,8 +139,8 @@ const roomHandlers = [
   }),
   http.patch("*/api/bookings/:id", async ({ params, request }) => {
     const b = bookings.find((x) => x.id === params.id)!;
-    const body = (await request.json()) as { start: string; end: string };
-    if (clash(b.roomId, body.start, body.end, b.id)) return err(409, "BOOKING_CONFLICT", "This room is already booked for part of that time.", { conflicts: [body] });
+    const body = (await request.json()) as { start: string; end: string; roomId?: string };
+    if (clash(body.roomId ?? b.roomId, body.start, body.end, b.id)) return err(409, "BOOKING_CONFLICT", "This room is already booked for part of that time.", { conflicts: [body] });
     Object.assign(b, body);
     return HttpResponse.json(toBooking(b));
   }),

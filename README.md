@@ -11,7 +11,7 @@ A meeting room booking app: find a free room with the right equipment and book i
 | 1 | Monorepo, shared Zod schemas, Express API, PostgreSQL no-overlap constraint, API tests | ✅ Done |
 | 2 | Web foundation: Vite/React/Tailwind design tokens, Storybook components, sign-in | ✅ Done |
 | 3 | Room finder, booking dialog, My bookings | ✅ Done |
-| 4 | Drag-to-book weekly calendar, time zones, optimistic updates with rollback | ⏳ |
+| 4 | Drag-to-book weekly calendar, time zones, optimistic updates with rollback | ✅ Done |
 | 5 | Admin console and usage chart, dark mode, accessibility pass | ⏳ |
 | 6 | Playwright + axe tests, GitHub Actions CI, design doc, user guide | ⏳ |
 
@@ -75,6 +75,13 @@ Errors always look like `{ "error": { "code", "message", "details?" } }`.
 - **Find a room** (`/`): date, start, duration, people, floor and equipment filters, all kept in the URL so a search can be shared or bookmarked. Free rooms are listed first. Each card shows Free, Busy or Maintenance as text and an icon, never colour alone. Loading, empty and error states are handled.
 - **Booking dialog:** a summary line with the time in your zone and its UTC offset, a title, a people count checked against the room's capacity before sending, weekly repeats, and notes. A clash names every date that conflicts, and nothing is booked.
 - **My bookings** (`/bookings`): Upcoming and Past, grouped by day in your time zone. Reschedule with a clash check. Cancelling needs confirmation, removes the booking from the list at once (and puts it back if the server refuses), and offers Undo. A weekly series can be cancelled from one week onwards.
+
+- **Calendar** (`/calendar`): one day at a time (rooms × 30-minute slots, 07:00–22:00), with a week strip and previous/next week. The whole week loads in one request.
+  - *Pointer:* drag across free slots to book. Selections stop at busy or past slots and at 8 hours. Drag your own booking to move it, even to another room, or drag its right edge to resize it. A preview turns red where it can't go.
+  - *Keyboard:* it's an ARIA `grid` with a roving tabindex. Arrow keys move, Enter starts and finishes a selection, Escape cancels, and changes are announced in a live region. Every cell has a name like "Orion, 3:00 PM, free".
+  - *No dragging required* (WCAG 2.5.7): clicking or pressing Enter on a booking opens its details, with Reschedule and Cancel.
+  - *Optimistic:* moves and cancels show at once and roll back with an explanation if the server refuses.
+  - The slot maths lives in pure functions ([`model.ts`](apps/web/src/features/calendar/model.ts)) with their own tests, including a DST day.
 
 ## Key design decisions
 
