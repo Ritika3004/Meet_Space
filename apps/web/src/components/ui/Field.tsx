@@ -1,4 +1,5 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { cn } from "../../lib/cn";
 
 interface FieldShellProps {
@@ -48,6 +49,44 @@ export function TextField({ label, hint, error, required, className, ...rest }: 
     <FieldShell label={label} hint={hint} error={error} required={required} className={className}>
       {({ id, describedBy, invalid }) => (
         <input id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} required={required} className={control(invalid)} {...rest} />
+      )}
+    </FieldShell>
+  );
+}
+
+export type PasswordFieldProps = Omit<TextFieldProps, "type">;
+
+/** Password input with a show/hide toggle and a Caps Lock warning. */
+export function PasswordField({ label, hint, error, required, className, onKeyUp, onBlur, ...rest }: PasswordFieldProps) {
+  const [visible, setVisible] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+  const capsHint = capsLock ? <span className="font-medium text-warning">Caps Lock is on.</span> : hint;
+  return (
+    <FieldShell label={label} hint={capsHint} error={error} required={required} className={className}>
+      {({ id, describedBy, invalid }) => (
+        <div className="relative">
+          <input
+            id={id}
+            type={visible ? "text" : "password"}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            required={required}
+            className={cn(control(invalid), "pr-11")}
+            onKeyUp={(e: KeyboardEvent<HTMLInputElement>) => { setCapsLock(e.getModifierState("CapsLock")); onKeyUp?.(e); }}
+            onBlur={(e) => { setCapsLock(false); onBlur?.(e); }}
+            {...rest}
+          />
+          <button
+            type="button"
+            aria-label="Show password"
+            aria-pressed={visible}
+            aria-controls={id}
+            onClick={() => setVisible((v) => !v)}
+            className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-control text-fg-muted hover:text-fg"
+          >
+            {visible ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
+          </button>
+        </div>
       )}
     </FieldShell>
   );

@@ -22,5 +22,73 @@
 
 @layer utilities {
   /* Fixed in both themes: white text sits on it (5.7:1 or better at every stop). */
-  .bg-brand-gradient { background-image: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%); }
+  .bg-brand-gradient { background-image: linear-gradient(135deg, #0e7490 0%, #164e63 100%); }
+}
+
+/* Logo motion: slots slide into place on load, shift on hover. */
+@keyframes ms-slot-in { from { transform: translateX(-7px); opacity: 0; } }
+@keyframes ms-dot-in { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.ms-logo .ms-bar, .ms-logo .ms-dot { transform-box: fill-box; transform-origin: center; transition: transform 300ms cubic-bezier(.2,.8,.2,1); }
+.ms-logo .ms-bar { animation: ms-slot-in 600ms cubic-bezier(.2,.8,.2,1) both; }
+.ms-logo .ms-bar-2 { animation-delay: 90ms; }
+.ms-logo .ms-bar-3 { animation-delay: 180ms; }
+.ms-logo .ms-dot { animation: ms-dot-in 500ms 320ms cubic-bezier(.2,.8,.2,1) both; }
+:is(a, button):hover .ms-logo .ms-bar-1 { transform: translateX(3px); }
+:is(a, button):hover .ms-logo .ms-bar-3 { transform: translateX(2px); }
+:is(a, button):hover .ms-logo .ms-dot { transform: scale(1.18); }
+@media (prefers-reduced-motion: reduce) {
+  .ms-logo .ms-bar, .ms-logo .ms-dot { animation: none; transition: none; }
+}
+
+/* Sign-in / register: deep petrol panel with a blueprint dot grid and a slow drifting glow. */
+.ms-auth-panel {
+  background-color: #062a33;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 0),
+    linear-gradient(160deg, #083a46 0%, #062a33 55%, #041d24 100%);
+  background-size: 22px 22px, 100% 100%;
+}
+.ms-auth-panel::before {
+  content: "";
+  position: absolute;
+  width: 34rem; height: 34rem;
+  right: -12rem; top: -10rem;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(34 211 238 / 0.22), transparent);
+  animation: ms-drift 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.ms-auth-panel::after {
+  content: "";
+  position: absolute;
+  width: 26rem; height: 26rem;
+  left: -10rem; bottom: -10rem;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(249 115 22 / 0.14), transparent);
+  animation: ms-drift 22s ease-in-out infinite alternate-reverse;
+  pointer-events: none;
+}
+.ms-auth-main {
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ms-fg) 7%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+/* Soft light that follows the pointer across the panel (pointer devices only). */
+.ms-spotlight {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(103 232 249 / 0.10), transparent 70%);
+  transition: opacity 400ms ease;
+}
+.ms-auth-panel:hover .ms-spotlight { opacity: 1; }
+@keyframes ms-drift { to { transform: translate(-4rem, 3rem) scale(1.1); } }
+@keyframes ms-rise { from { opacity: 0; transform: translateY(12px); } }
+/* The form only slides (never fades), so it is readable and contrast-correct from the first frame. */
+@keyframes ms-slide { from { transform: translateY(10px); } }
+@keyframes ms-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes ms-flash { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.45); } 100% { box-shadow: 0 0 0 10px rgb(255 255 255 / 0); } }
+.ms-rise { animation: ms-rise 600ms cubic-bezier(.2,.8,.2,1) both; }
+.ms-slide { animation: ms-slide 500ms cubic-bezier(.2,.8,.2,1) both; }
+.ms-ping { animation: ms-ping 1.6s cubic-bezier(0,0,.2,1) infinite; }
+.ms-flash { animation: ms-flash 900ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .ms-auth-panel::before, .ms-auth-panel::after, .ms-rise, .ms-slide, .ms-ping, .ms-flash { animation: none; }
 }

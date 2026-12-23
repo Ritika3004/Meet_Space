@@ -26,7 +26,7 @@ export { expect };
 export async function signIn(page: Page, who: keyof typeof USERS) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(USERS[who].email);
-  await page.getByLabel("Password").fill(USERS[who].password);
+  await page.getByLabel(/^Password/).fill(USERS[who].password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Find a room", level: 1 })).toBeVisible();
 }

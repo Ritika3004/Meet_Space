@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router";
 import { registerSchema, type RegisterInput } from "@meetspace/shared";
-import { Alert, Button, SelectField, TextField } from "../components/ui";
+import { Alert, Button, PasswordField, SelectField, TextField } from "../components/ui";
 import { AuthLayout } from "../features/auth/AuthLayout";
 import { applyServerErrors } from "../features/auth/applyServerErrors";
 import { useRegister } from "../features/auth/session";
@@ -41,7 +41,7 @@ export function RegisterPage() {
         {formError && <Alert tone="danger" title="Couldn't create your account">{formError}</Alert>}
         <TextField label="Full name" autoComplete="name" required error={errors.name?.message} {...register("name")} />
         <TextField label="Work email" type="email" autoComplete="email" required error={errors.email?.message} {...register("email")} />
-        <TextField label="Password" type="password" autoComplete="new-password" required hint="At least 8 characters." error={errors.password?.message} {...register("password")} />
+        <PasswordField label="Password" autoComplete="new-password" required hint="At least 8 characters." error={errors.password?.message} {...register("password")} />
         <SelectField label="Time zone" hint="Bookings are shown in this time zone. You can change it later." options={zones} error={errors.timeZone?.message} {...register("timeZone")} />
         <Button type="submit" loading={signUp.isPending} className="mt-2 w-full">Create account</Button>
       </form>
