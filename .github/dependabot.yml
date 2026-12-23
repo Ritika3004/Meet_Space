@@ -1,10 +1,18 @@
 version: 2
 updates:
+  # Minor and patch updates arrive as one grouped PR a week. Major versions are
+  # upgraded by hand (they need code changes), so Dependabot skips them.
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
